@@ -1,0 +1,73 @@
+name: Build and test WSL MSI
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test MSI (x64)
+    runs-on: windows-2022
+    env:
+      WSL_BIN: bin/x64/Release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up .NET for WiX
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '6.0.x'
+          skip-lts-prepass: true
+
+      - name: Configure Release build
+        run: |
+          $description = git describe --tags
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+
+          $versionInfo = $description.Split('-')
+          $version = $versionInfo[0]
+          $revision = if ($versionInfo.Length -eq 1) { 0 } else { $versionInfo[1] }
+          $nugetVersion = "${version}-build{0:d3}" -f $revision
+
+          cmake -S . -B . -G 'Visual Studio 17 2022' -A x64 `
+            -DCMAKE_BUILD_TYPE=Release -DWSL_BUILD_WSL_SETTINGS=true `
+            -DWSL_UNITY_BATCH_SIZE=4 -DSKIP_PACKAGE_SIGNING=OFF `
+            "-DPACKAGE_VERSION=$version.$revision" "-DWSL_NUGET_PACKAGE_VERSION=$nugetVersion"
+
+      - name: Restore WSL Settings dependencies
+        run: .\_deps\nuget.exe restore -NonInteractive
+
+      - name: Build MSI
+        run: cmake --build . --config Release --target msipackage --parallel
+
+      - name: Test MSI payload
+        run: |
+          $wixVersion = (Select-Xml -Path packages.config -XPath '/packages/package[@id="Wix"]/@version').Node.Value
+          $wix = ".\packages\Wix.$wixVersion\tools\net6.0\any\wix.exe"
+          $testDir = Join-Path $env:RUNNER_TEMP 'msi-test'
+          $payload = Join-Path $testDir 'payload'
+          & $wix msi decompile "$env:WSL_BIN/wsl.msi" -x $payload -o "$testDir/wsl.wxs"
+          if ($LASTEXITCODE -ne 0) {
+            throw "WiX could not extract the MSI (exit code $LASTEXITCODE)."
+          }
+
+          foreach ($file in @('wsl.exe', 'wslservice.exe', 'initrd.img')) {
+            $built = Get-FileHash -LiteralPath "$env:WSL_BIN/$file"
+            $packed = Get-FileHash -LiteralPath "$payload/File/$file"
+            if ($built.Hash -ne $packed.Hash) {
+              throw "The packaged $file differs from the build output."
+            }
+          }
+
+      - name: Upload MSI
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: wsl-msi-x64
+          path: ${{ env.WSL_BIN }}/wsl.msi
+          if-no-files-found: error
