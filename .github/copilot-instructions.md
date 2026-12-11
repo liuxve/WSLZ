@@ -388,9 +388,7 @@ debugConsole=true
 ## CI/CD Integration
 
 ### GitHub Actions
-- **distributions.yml** — Validates distribution metadata (Linux)
-- **documentation.yml** — Builds and deploys docs (Linux)
-- **modern-distributions.yml** — Tests modern distribution support
+- **build-and-test.yml** builds and tests the x64 WSL MSI package on Windows.
 
 ## Development Environment Setup
 
