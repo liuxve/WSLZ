@@ -69,6 +69,8 @@ public:
 
     ULONG AttachDisk(_In_ PCWSTR Disk, _In_ DiskType Type, _In_ std::optional<ULONG> Lun, _In_ bool IsUserDisk, _In_ HANDLE UserToken);
 
+    void AttachUserDiskIfNeeded(_In_ PCWSTR Disk, _In_ DiskType Type, _In_ HANDLE UserToken);
+
     std::shared_ptr<LxssRunningInstance> CreateInstance(
         _In_ const GUID& InstanceId,
         _In_ const LXSS_DISTRO_CONFIGURATION& Configuration,

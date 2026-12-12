@@ -3153,6 +3153,35 @@ void LxssUserSessionImpl::_CreateVm()
             // Mount disks after the system distro vhd is mounted in case filesystem detection is needed.
             _LoadDiskMounts();
 
+            const auto& disk = m_utilityVm->GetConfig().AttachDiskPath;
+            if (!disk.empty())
+            {
+                const auto result = wil::ResultFromException([&]() {
+                    if constexpr (wsl::shared::Arm64)
+                    {
+                        constexpr auto minimumDiskMountBuild = 27653u;
+                        THROW_HR_IF(
+                            WSL_E_WSL_MOUNT_NOT_SUPPORTED, wsl::windows::common::helpers::GetWindowsVersion().BuildNumber < minimumDiskMountBuild);
+                    }
+
+                    const auto type =
+                        wsl::windows::common::wslutil::IsVhdFile(disk) ? WslCoreVm::DiskType::VHD : WslCoreVm::DiskType::PassThrough;
+                    auto path = disk;
+                    if (type == WslCoreVm::DiskType::VHD)
+                    {
+                        const auto runAsUser = wil::impersonate_token(m_userToken.get());
+                        path = wsl::windows::common::filesystem::GetFullPath(path.c_str());
+                    }
+
+                    m_utilityVm->AttachUserDiskIfNeeded(path.c_str(), type, m_userToken.get());
+                });
+
+                if (FAILED(result))
+                {
+                    EMIT_USER_WARNING(Localization::MessageFailedToAttachDisk(disk.c_str(), wsl::windows::common::wslutil::GetErrorString(result)));
+                }
+            }
+
             // Save the networking settings so they can be reused on the next instantiation.
             m_utilityVm->GetConfig().SaveNetworkingSettings(m_userToken.get());
 
