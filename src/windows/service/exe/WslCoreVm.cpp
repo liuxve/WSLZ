@@ -1905,6 +1905,12 @@ std::wstring WslCoreVm::GenerateConfigJson()
     hvSocketConfig.HvSocketConfig.DefaultConnectSecurityDescriptor = securityDescriptor;
     vmSettings.Devices.HvSocket = std::move(hvSocketConfig);
 
+    if (m_vmConfig.EnableEnhancedMode)
+    {
+        vmSettings.Devices.EnhancedModeVideo.emplace().ConnectionOptions.AccessSids.emplace_back(
+            wsl::shared::string::WideToMultiByte(userSidString.get()));
+    }
+
     // N.B. Plan9 device is always added during serialization
 
     systemSettings.VirtualMachine = std::move(vmSettings);

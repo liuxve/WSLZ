@@ -87,6 +87,7 @@ void wsl::core::Config::ParseConfigFile(_In_opt_ LPCWSTR ConfigFilePath, _In_opt
         ConfigKey(ConfigSetting::KernelDebugPort, KernelDebugPort),
         ConfigKey(ConfigSetting::GpuSupport, EnableGpuSupport),
         ConfigKey(ConfigSetting::GuiApplications, EnableGuiApps),
+        ConfigKey(ConfigSetting::EnhancedMode, EnableEnhancedMode),
         ConfigKey(ConfigSetting::SystemDistro, SystemDistroPath),
         ConfigKey(ConfigSetting::Telemetry, EnableTelemetry),
         ConfigKey(ConfigSetting::VmIdleTimeout, VmIdleTimeout),
