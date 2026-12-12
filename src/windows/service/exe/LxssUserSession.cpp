@@ -3178,7 +3178,8 @@ void LxssUserSessionImpl::_CreateVm()
 
                 if (FAILED(result))
                 {
-                    EMIT_USER_WARNING(Localization::MessageFailedToAttachDisk(disk.c_str(), wsl::windows::common::wslutil::GetErrorString(result)));
+                    EMIT_USER_WARNING(wsl::shared::Localization::MessageFailedToAttachDisk(
+                        disk.c_str(), wsl::windows::common::wslutil::GetErrorString(result)));
                 }
             }
 
