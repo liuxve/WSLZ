@@ -1041,6 +1041,15 @@ ULONG WslCoreVm::AttachDisk(_In_ PCWSTR Disk, _In_ DiskType Type, _In_ std::opti
     return AttachDiskLockHeld(Disk, Type, MountFlags::None, Lun, IsUserDisk, UserToken);
 }
 
+void WslCoreVm::AttachUserDiskIfNeeded(_In_ PCWSTR Disk, _In_ DiskType Type, _In_ HANDLE UserToken)
+{
+    auto lock = m_lock.lock_exclusive();
+    if (!m_attachedDisks.contains({Type, Disk}))
+    {
+        AttachDiskLockHeld(Disk, Type, MountFlags::None, {}, true, UserToken);
+    }
+}
+
 ULONG WslCoreVm::AttachDiskLockHeld(
     _In_ PCWSTR Disk, _In_ DiskType Type, _In_ MountFlags Flags, _In_ std::optional<ULONG> Lun, _In_ bool IsUserDisk, _In_opt_ HANDLE UserToken)
 {

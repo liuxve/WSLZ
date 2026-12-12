@@ -243,6 +243,7 @@ namespace ConfigSetting {
     static constexpr auto EarlyBootLogging = "wsl2.earlyBootLogging";
     static constexpr auto Swap = "wsl2.swap";
     static constexpr auto SwapFile = "wsl2.swapFile";
+    static constexpr auto AttachDisk = "wsl2.attachDisk";
     static constexpr auto LocalhostForwarding = "wsl2.localhostForwarding";
     static constexpr auto NestedVirtualization = "wsl2.nestedVirtualization";
     static constexpr auto Virtio9p = "wsl2.virtio9p";
@@ -322,6 +323,7 @@ struct Config
     bool EnableEarlyBootLogging = false;
     UINT64 SwapSizeBytes = UINT64_MAX;
     std::filesystem::path SwapFilePath;
+    std::filesystem::path AttachDiskPath;
     bool EnableLocalhostRelay = true;
     ConfigKeyPresence LocalhostRelayConfigPresence = ConfigKeyPresence::Absent;
     ConfigKeyPresence LoadKernelModulesPresence = ConfigKeyPresence::Absent;

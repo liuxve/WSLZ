@@ -79,6 +79,7 @@ void wsl::core::Config::ParseConfigFile(_In_opt_ LPCWSTR ConfigFilePath, _In_opt
         ConfigKey(ConfigSetting::EarlyBootLogging, EnableEarlyBootLogging, &earlyBootLoggingPresent),
         ConfigKey(ConfigSetting::Swap, MemoryString(SwapSizeBytes)),
         ConfigKey(ConfigSetting::SwapFile, SwapFilePath),
+        ConfigKey(ConfigSetting::AttachDisk, AttachDiskPath),
         ConfigKey(ConfigSetting::LocalhostForwarding, EnableLocalhostRelay, &LocalhostRelayConfigPresence),
         ConfigKey(ConfigSetting::NestedVirtualization, EnableNestedVirtualization),
         ConfigKey(ConfigSetting::Virtio9p, EnableVirtio9p),
@@ -346,6 +347,7 @@ void wsl::core::Config::Initialize(_In_opt_ HANDLE UserToken)
     applyOverride(wsl::windows::policies::c_allowCustomKernelCommandLineUserSetting, L"wsl2.kernelCommandLine", KernelCommandLine);
     applyOverride(wsl::windows::policies::c_allowKernelDebuggingUserSetting, L"wsl2.kernelDebugPort", KernelDebugPort);
     applyOverride(wsl::windows::policies::c_allowNestedVirtualizationUserSetting, L"wsl2.nestedVirtualization", EnableNestedVirtualization);
+    applyOverride(wsl::windows::policies::c_allowDiskMount, L"wsl2.attachDisk", AttachDiskPath);
 
     if (!wsl::windows::policies::IsFeatureAllowed(key.get(), wsl::windows::policies::c_allowDebugShellUserSetting))
     {
