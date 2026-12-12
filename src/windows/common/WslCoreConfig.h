@@ -251,6 +251,7 @@ namespace ConfigSetting {
     static constexpr auto KernelDebugPort = "wsl2.kernelDebugPort";
     static constexpr auto GpuSupport = "wsl2.gpuSupport";
     static constexpr auto GuiApplications = "wsl2.guiApplications";
+    static constexpr auto EnhancedModeSids = "wsl2.enhancedModeSids";
     static constexpr auto SystemDistro = "wsl2.systemDistro";
     static constexpr auto Telemetry = "wsl2.telemetry";
     static constexpr auto VmIdleTimeout = "wsl2.vmIdleTimeout";
@@ -336,6 +337,7 @@ struct Config
     int KernelDebugPort = 0;
     bool EnableGpuSupport = true;
     bool EnableGuiApps = true;
+    std::vector<std::string> EnhancedModeSids;
     std::filesystem::path SystemDistroPath;
     bool EnableTelemetry = shared::OfficialBuild;
     int VmIdleTimeout = (60 * 1000);

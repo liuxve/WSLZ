@@ -510,6 +510,20 @@ struct VirtualPMemController
     NLOHMANN_DEFINE_TYPE_INTRUSIVE_ONLY_SERIALIZE(VirtualPMemController, Devices, MaximumCount, MaximumSizeBytes, Backing);
 };
 
+struct RdpConnectionOptions
+{
+    std::vector<std::string> AccessSids;
+
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE_ONLY_SERIALIZE(RdpConnectionOptions, AccessSids);
+};
+
+struct EnhancedModeVideo
+{
+    RdpConnectionOptions ConnectionOptions;
+
+    NLOHMANN_DEFINE_TYPE_INTRUSIVE_ONLY_SERIALIZE(EnhancedModeVideo, ConnectionOptions);
+};
+
 struct Devices
 {
     std::optional<VirtioSerial> VirtioSerial;
@@ -519,6 +533,7 @@ struct Devices
     HvSocket HvSocket;
     std::map<std::string, Scsi> Scsi;
     std::optional<VirtualPMemController> VirtualPMem;
+    std::optional<EnhancedModeVideo> EnhancedModeVideo;
 };
 
 inline void to_json(nlohmann::json& j, const Devices& devices)
@@ -532,6 +547,7 @@ inline void to_json(nlohmann::json& j, const Devices& devices)
 
     OMIT_IF_EMPTY(j, devices, VirtioSerial);
     OMIT_IF_EMPTY(j, devices, VirtualPMem);
+    OMIT_IF_EMPTY(j, devices, EnhancedModeVideo);
 }
 
 struct VirtualMachine

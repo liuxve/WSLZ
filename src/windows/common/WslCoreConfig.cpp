@@ -64,6 +64,16 @@ void wsl::core::Config::ParseConfigFile(_In_opt_ LPCWSTR ConfigFilePath, _In_opt
         }
     };
 
+    auto parseEnhancedModeSids = [this](const char*, const char* value, const wchar_t*, unsigned long) {
+        EnhancedModeSids = wsl::shared::string::Split(std::string{value}, ',');
+        for (auto& sid : EnhancedModeSids)
+        {
+            sid = wsl::shared::string::Trim(sid);
+        }
+
+        std::erase(EnhancedModeSids, std::string{});
+    };
+
     ConfigKeyPresence earlyBootLoggingPresent{};
     ConfigKeyPresence macAddressPresent{};
     bool enableFirewall = true;
@@ -87,6 +97,7 @@ void wsl::core::Config::ParseConfigFile(_In_opt_ LPCWSTR ConfigFilePath, _In_opt
         ConfigKey(ConfigSetting::KernelDebugPort, KernelDebugPort),
         ConfigKey(ConfigSetting::GpuSupport, EnableGpuSupport),
         ConfigKey(ConfigSetting::GuiApplications, EnableGuiApps),
+        ConfigKey(ConfigSetting::EnhancedModeSids, std::move(parseEnhancedModeSids)),
         ConfigKey(ConfigSetting::SystemDistro, SystemDistroPath),
         ConfigKey(ConfigSetting::Telemetry, EnableTelemetry),
         ConfigKey(ConfigSetting::VmIdleTimeout, VmIdleTimeout),
